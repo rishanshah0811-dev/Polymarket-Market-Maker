@@ -2,7 +2,7 @@
 
 Measuring how volatile prediction-market prices are, and using that to make markets better.
 
-**Status:** milestone 5 of 6 (pre-registered hold-out test) complete. See `results/m3_findings.md`, `results/m4_findings.md` and `results/m5_findings.md`.
+**Status:** milestone 6 of 6 (live paper trading) running; milestones 1–5 complete. See `results/m3_findings.md`, `results/m4_findings.md` and `results/m5_findings.md`.
 
 ## Headline results so far (Jan–Sep 2025, 19,043 markets, 27M five-minute price changes)
 
@@ -37,6 +37,9 @@ cd scripts && uv run python check_m3_lockin_bias.py && cd ..  # simulation check
 uv run python scripts/run_m4_backtest.py # milestone 4 backtest (~1 min)
 uv run python scripts/download_data.py holdout  # Oct–Dec 2025 (~1.1 GB)
 uv run python scripts/run_m5_holdout.py posthoc  # milestone 5 (pre-registered run: commit 1ba9012)
+uv run python scripts/run_m6_live.py --hours 24  # live paper trading (market data only, no orders)
+uv run python scripts/m6_status.py               # how the latest live session is doing
+uv run python scripts/run_m6_live.py --replay <session>  # replay a recorded session offline
 ```
 
 ## Layout
@@ -45,4 +48,5 @@ uv run python scripts/run_m5_holdout.py posthoc  # milestone 5 (pre-registered r
 - `src/pmmm/data`: dataset download, cleaning, market table
 - `src/pmmm/vol`: resolution time, price grid, volatility estimators, surface, theory
 - `src/pmmm/mm`: quoting rules and the trade-replay backtest engine (numba)
+- `src/pmmm/live`: live order book, Polymarket feed + recorder/replay (PMBook v1), paper trader
 - `CONTRACT.md`: data format shared with the C++ feed engine
