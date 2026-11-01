@@ -15,6 +15,7 @@ def _classify(slug: str, category: str, label1: str) -> str:
 
 def test_classification_rules() -> None:
     assert _classify("bitcoin-up-or-down-august-21-4pm-et", "Crypto", "Up") == "updown"
+    assert _classify("btc-updown-15m-1765891800", "Price Action", "Up") == "updown"
     assert _classify("nba-lal-bos-2025-03-01", "Sports", "Lakers") == "game"
     assert _classify("chelsea-vs-arsenal-will-chelsea-win", "Sports", "Yes") == "game"
     assert _classify("will-x-resign-by-december-31", "Politics", "Yes") == "deadline"

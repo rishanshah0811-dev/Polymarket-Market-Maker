@@ -8,6 +8,9 @@ opened and closed, whether "Yes" won, and what *kind* of market it is.
 Market kinds matter because they get their news in different ways:
   * updown   - short crypto "Will BTC be up or down at 4pm?" markets. They resolve
                at a known clock time, so information arrives steadily.
+               Two name formats: "bitcoin-up-or-down-..." and, from autumn 2025,
+               "btc-updown-15m-..." (15-minute markets). The second format was
+               missed in the pre-registered hold-out test; see results/m5_findings.md.
   * game     - sports matches ("Lakers vs Celtics"). Also a known end time, but
                news comes in bursts (goals, points), so jumps should be common.
   * deadline - "Will X happen by <date>?" These can resolve early the moment X
@@ -29,7 +32,7 @@ def classify_market_type(slug: pl.Expr, category: pl.Expr, label1: pl.Expr) -> p
     """Rule-based market kind from the slug, category and outcome-1 label."""
     is_yes_no = label1.is_in(["Yes", "No"])
     return (
-        pl.when(slug.str.contains("up-or-down"))
+        pl.when(slug.str.contains("up-or-down") | slug.str.contains("-updown-"))
         .then(pl.lit("updown"))
         .when((category == "Sports") & (~is_yes_no | slug.str.contains("-vs-")))
         .then(pl.lit("game"))

@@ -3,12 +3,19 @@
 Follows results/m5_preregistration.md exactly: frozen surface, frozen settings,
 no tuning, run once.
 
-Run:  uv run python scripts/run_m5_holdout.py
+Run:  uv run python scripts/run_m5_holdout.py            (writes results/m5_*)
+      uv run python scripts/run_m5_holdout.py posthoc    (writes results/m5_posthoc_*)
+
+The pre-registered results (m5_*) came from git commit 1ba9012, before the market
+classifier learned Polymarket's new "btc-updown-15m-..." name format. Rerunning
+today with the fixed classifier is a post-hoc check, so it is written under a
+different name and never overwrites the pre-registered files.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -30,6 +37,7 @@ HOLD_GLOB = (
 )
 HOLD_END = int(datetime(2026, 1, 1, tzinfo=UTC).timestamp())
 RES = Path("results")
+PREFIX = "m5_posthoc" if len(sys.argv) > 1 and sys.argv[1] == "posthoc" else "m5"
 DERIVED = Path("data/derived")
 NAME_TO_CODE = {v: k for k, v in STRATEGY_NAMES.items()}
 
@@ -82,7 +90,7 @@ def holdout_universe(lf: pl.LazyFrame) -> pl.DataFrame:
             & pl.col("settle").is_not_null()
         )
     )
-    u.write_parquet(DERIVED / "markets_holdout.parquet")
+    u.write_parquet(DERIVED / f"markets_holdout_{PREFIX}.parquet")
     return u
 
 
@@ -123,7 +131,7 @@ def main() -> None:
         for code, p in sorted(params.items()):
             pm = m4.run_strategy(markets, p, tables, consts)
             per_market[code] = pm
-            pm.write_csv(RES / f"m5_{tag}_per_market_{STRATEGY_NAMES[code]}.csv")
+            pm.write_csv(RES / f"{PREFIX}_{tag}_per_market_{STRATEGY_NAMES[code]}.csv")
             rows.append({"strategy": STRATEGY_NAMES[code], **m4.summarise(pm)})
             for t in m4.TYPES:
                 rows.append(
@@ -133,7 +141,7 @@ def main() -> None:
                     }
                 )
         summary = pl.DataFrame(rows)
-        summary.write_csv(RES / f"m5_{tag}_summary.csv")
+        summary.write_csv(RES / f"{PREFIX}_{tag}_summary.csv")
 
         tests = {}
         for name, (a, b) in {
@@ -180,15 +188,15 @@ def main() -> None:
             c = pm.sort("t_end", "cid").with_columns(pl.col("pnl").cum_sum().alias("cum"))
             ax.plot(pl.from_epoch(c["t_end"]).to_numpy(), c["cum"], label=STRATEGY_NAMES[code])
         ax.axhline(0, color="grey", linewidth=0.8)
-        ax.set_title(f"Hold-out, Oct-Dec 2025 (fill rule: {tag}): cumulative paper P&L")
+        ax.set_title(f"Hold-out Oct-Dec 2025, {PREFIX} (fill rule: {tag}): cumulative paper P&L")
         ax.set_ylabel("USD")
         ax.legend()
         fig.autofmt_xdate()
         fig.tight_layout()
-        fig.savefig(RES / f"m5_{tag}_cum_pnl.png", dpi=150)
+        fig.savefig(RES / f"{PREFIX}_{tag}_cum_pnl.png", dpi=150)
         plt.close(fig)
 
-    (RES / "m5_holdout_tests.json").write_text(json.dumps(report, indent=2))
+    (RES / f"{PREFIX}_holdout_tests.json").write_text(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 Measuring how volatile prediction-market prices are, and using that to make markets better.
 
-**Status:** milestone 4 of 6 (market-maker backtest) complete. See `results/m3_findings.md` and `results/m4_findings.md`.
+**Status:** milestone 5 of 6 (pre-registered hold-out test) complete. See `results/m3_findings.md`, `results/m4_findings.md` and `results/m5_findings.md`.
 
 ## Headline results so far (Jan–Sep 2025, 19,043 markets, 27M five-minute price changes)
 
@@ -11,6 +11,7 @@ Measuring how volatile prediction-market prices are, and using that to make mark
 - News markets turn jumpy at the end (about 65% of variance from jumps in the final 15 minutes); crypto up/down markets stay mostly smooth.
 - Checked against simulations: the method finds no time effect where none exists, and a naive jump estimator that reported 67% jumps in jump-free data was caught and fixed.
 - **Market-making backtest** (3,058 validation markets, Sep 2025; fit Jan–Jun, tune Jul–Aug; two fill rules; 57 variants each): volatility-surface quoting beat a fixed-spread maker by about $41k (95% CI $34–48k), mostly by avoiding adverse selection. Its edge over constant-volatility quoting was positive but borderline significant (p ≈ 0.05–0.07), and absolute profitability isn't established (all strategies lost money in the tuning months under pessimistic fills).
+- **Pre-registered hold-out test** (36,921 new markets, Oct–Dec 2025, frozen settings): surface quoting beat the fixed spread by $573–627k and constant-volatility quoting by $332–371k (95% CIs above zero), but **lost money overall** (−$35k to −$59k). Diagnosed a label-drift failure (Polymarket's new 15-minute markets used a new name format). A clearly labelled post-hoc fix kept both comparisons significant, and the surface came out about break-even under optimistic fills.
 
 ## The question
 
@@ -34,6 +35,8 @@ uv run python scripts/explore_m2.py      # milestone 2 tables and charts
 uv run python scripts/run_m3_surface.py  # milestone 3 surface, theory test (~1 min, ~8 GB RAM)
 cd scripts && uv run python check_m3_lockin_bias.py && cd ..  # simulation checks
 uv run python scripts/run_m4_backtest.py # milestone 4 backtest (~1 min)
+uv run python scripts/download_data.py holdout  # Oct–Dec 2025 (~1.1 GB)
+uv run python scripts/run_m5_holdout.py posthoc  # milestone 5 (pre-registered run: commit 1ba9012)
 ```
 
 ## Layout
