@@ -1,0 +1,255 @@
+{
+ "session": "20261101_122426",
+ "started_utc": "2026-11-01T12:24:26.554476+00:00",
+ "updated_utc": "2026-11-01T12:27:36.560760+00:00",
+ "markets_followed": 30,
+ "markets_settled": 0,
+ "messages": {
+  "book": 4971,
+  "trade": 66,
+  "reconnects": 0
+ },
+ "markets": [
+  {
+   "asset_id": "13535941900723044344907002451427688051727855016747811259193368015899108383450",
+   "slug": "2026-senate-map-r-none",
+   "kind": "other",
+   "end_ts": 1793750340.0,
+   "tick": 0.01,
+   "volume24hr": 1880433.7471549998
+  },
+  {
+   "asset_id": "83247781037352156539108067944461291821683755894607244160607042790356561625563",
+   "slug": "will-the-democratic-party-control-the-house-after-the-2026-midterm-elections",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 1386719.3907889999
+  },
+  {
+   "asset_id": "19416634720430451291981714372714012845980927099374685378418161885830358230131",
+   "slug": "2026-senate-map-r-ak-ia-ks-mi-tx",
+   "kind": "other",
+   "end_ts": 1793750340.0,
+   "tick": 0.001,
+   "volume24hr": 1086709.3086930006
+  },
+  {
+   "asset_id": "105070040449310495327131730101841566321530681945885747881686068698995174349681",
+   "slug": "2026-senate-map-r-ia-ks",
+   "kind": "other",
+   "end_ts": 1793750340.0,
+   "tick": 0.01,
+   "volume24hr": 590168.932673
+  },
+  {
+   "asset_id": "34722410608062854697106861099776685947172185964394483545370684749662285977831",
+   "slug": "2026-balance-of-power-d-senate-d-house-949",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 568220.4017480001
+  },
+  {
+   "asset_id": "6302359956133594764084277082169634158291609371270652093164054687145970756151",
+   "slug": "2026-balance-of-power-r-senate-d-house-444",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 439984.79232099996
+  },
+  {
+   "asset_id": "21265207456609426291246075480390336499088453711419597084147957999650569091884",
+   "slug": "will-the-republicans-win-the-texas-senate-race-in-2026",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 356261.9491809999
+  },
+  {
+   "asset_id": "65139230827417363158752884968303867495725894165574887635816574090175320800482",
+   "slug": "will-the-republican-party-control-the-house-after-the-2026-midterm-elections",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 335133.29646200006
+  },
+  {
+   "asset_id": "71772627544132140586824126381855151743830987860593343955509593715269534710061",
+   "slug": "will-the-democrats-win-the-michigan-senate-race-in-2026",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 329750.71185
+  },
+  {
+   "asset_id": "103704141773947678931823410030956181918562062788486034785782641603149828893320",
+   "slug": "2026-balance-of-power-r-senate-r-house-537",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 316355.059757
+  },
+  {
+   "asset_id": "15290572385458522370285732869432740297199321382471116558439914335588167718663",
+   "slug": "will-the-democrats-win-the-texas-senate-race-in-2026",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 295341.23061800003
+  },
+  {
+   "asset_id": "50441114645457108268892324313719484550984676393068151334263975251311332365159",
+   "slug": "will-iliana-iotova-win-the-next-bulgarian-presidential-election",
+   "kind": "other",
+   "end_ts": 1793595540.0,
+   "tick": 0.01,
+   "volume24hr": 275689.812559
+  },
+  {
+   "asset_id": "106253100341058888227154298197221161777912145262343559280892425406157624656915",
+   "slug": "2026-senate-map-r-ia",
+   "kind": "other",
+   "end_ts": 1793750340.0,
+   "tick": 0.001,
+   "volume24hr": 266668.0450719999
+  },
+  {
+   "asset_id": "90689690530039118737607894922148077480097700217322320781526913496162509181445",
+   "slug": "will-the-democrats-win-the-iowa-senate-race-in-2026",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 240959.85209200002
+  },
+  {
+   "asset_id": "113287701564209339913693347405685749986285999146352375265161592243948562084773",
+   "slug": "will-the-democratic-party-control-the-senate-after-the-2026-midterm-elections",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 239392.02666899998
+  },
+  {
+   "asset_id": "3182697945526261393322604209096998749411527950817722075006513953718158053728",
+   "slug": "will-ndrey-gyurov-win-the-next-bulgarian-presidential-election",
+   "kind": "other",
+   "end_ts": 1793595540.0,
+   "tick": 0.01,
+   "volume24hr": 235390.443224
+  },
+  {
+   "asset_id": "59046452897234759092637539418903181909047692036046119851258850498431696213769",
+   "slug": "lal-rrc-rea-2026-11-01-rea",
+   "kind": "other",
+   "end_ts": 1793546100.0,
+   "tick": 0.01,
+   "volume24hr": 234718.538899
+  },
+  {
+   "asset_id": "9928354446893449441612558666332666187965575870068016358861686087098036020787",
+   "slug": "us-announces-end-of-iranian-blockade-by-november-2-2026",
+   "kind": "deadline",
+   "end_ts": 1793681940.0,
+   "tick": 0.001,
+   "volume24hr": 227261.116382
+  },
+  {
+   "asset_id": "1046980875306043125128331871114794349002409233139736033870402475326170083426",
+   "slug": "will-the-republicans-win-the-michigan-senate-race-in-2026",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 223635.20697800003
+  },
+  {
+   "asset_id": "51939490109676186832507970701169130490548061087912630009168726706475001411420",
+   "slug": "will-the-republican-party-control-the-senate-after-the-2026-midterm-elections",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 221709.358444
+  },
+  {
+   "asset_id": "107844449523890311740907586041395758413047559802389895859202256336422357556837",
+   "slug": "will-the-republicans-win-the-iowa-senate-race-in-2026",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 213167.54451
+  },
+  {
+   "asset_id": "44009973137888836783331123131410851496777271901410689667619699080001221671427",
+   "slug": "lal-rrc-rea-2026-11-01-draw",
+   "kind": "other",
+   "end_ts": 1793546100.0,
+   "tick": 0.01,
+   "volume24hr": 210850.48448800002
+  },
+  {
+   "asset_id": "22140545314782042109599107132533265280667641412934357308419687216210244866229",
+   "slug": "bitcoin-above-90k-on-november-1-2026",
+   "kind": "other",
+   "end_ts": 1793552400.0,
+   "tick": 0.001,
+   "volume24hr": 184898.0
+  },
+  {
+   "asset_id": "111156361913825912150840563664575743675217096817723196365106003969074948717754",
+   "slug": "lal-bil-rso-2026-11-01-bil",
+   "kind": "other",
+   "end_ts": 1793563200.0,
+   "tick": 0.01,
+   "volume24hr": 174961.089347
+  },
+  {
+   "asset_id": "107409796822153809778143872196236532785178617102787858261374110829112218839748",
+   "slug": "will-the-republicans-win-the-florida-governor-race-in-2026",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.01,
+   "volume24hr": 166845.657279
+  },
+  {
+   "asset_id": "75406277320488666864577152139549103261384753150448706035855446829071436821628",
+   "slug": "2026-senate-map-r-oh",
+   "kind": "other",
+   "end_ts": 1793750340.0,
+   "tick": 0.001,
+   "volume24hr": 165263.705679
+  },
+  {
+   "asset_id": "54743173400191373818547682740700297683169841200363505623023527116388816282328",
+   "slug": "will-the-republicans-win-the-texas-governor-race-in-2026",
+   "kind": "other",
+   "end_ts": 1793768340.0,
+   "tick": 0.001,
+   "volume24hr": 165193.82089499998
+  },
+  {
+   "asset_id": "40459042088661287023338062077863191473104494920037638429525887050416164032298",
+   "slug": "2026-senate-map-r-ia-oh",
+   "kind": "other",
+   "end_ts": 1793750340.0,
+   "tick": 0.001,
+   "volume24hr": 163151.393093
+  },
+  {
+   "asset_id": "3149184221354072778711612185076748475145234784664533895827707643347517632045",
+   "slug": "us-x-iran-ceasefire-continues-through-november-2",
+   "kind": "other",
+   "end_ts": 1793681940.0,
+   "tick": 0.001,
+   "volume24hr": 152816.23403999998
+  },
+  {
+   "asset_id": "112954403510335939348589151194537143779981077587648423898462897434662189673934",
+   "slug": "ethereum-above-2300-on-november-1-2026",
+   "kind": "other",
+   "end_ts": 1793552400.0,
+   "tick": 0.001,
+   "volume24hr": 143374.57873100002
+  }
+ ],
+ "settlements": {}
+}
