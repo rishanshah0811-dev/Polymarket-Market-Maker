@@ -1,9 +1,0 @@
-time,trader,pnl_usd,fills,notional_usd,spread_capture_usd,open_inventory_shares,markets_settled
-2026-11-01T12:24:41.710128+00:00,surface_pullback|through,0.0,0,0.0,0.0,0.0,0
-2026-11-01T12:24:41.710128+00:00,surface|through,0.0,0,0.0,0.0,0.0,0
-2026-11-01T12:24:41.710128+00:00,const_vol|through,0.0,0,0.0,0.0,0.0,0
-2026-11-01T12:24:41.710128+00:00,naive|through,0.0,0,0.0,0.0,0.0,0
-2026-11-01T12:24:41.710128+00:00,surface|touch,0.0,0,0.0,0.0,0.0,0
-2026-11-01T12:24:41.710128+00:00,surface_pullback|touch,0.0,0,0.0,0.0,0.0,0
-2026-11-01T12:24:41.710128+00:00,const_vol|touch,0.0,0,0.0,0.0,0.0,0
-2026-11-01T12:24:41.710128+00:00,naive|touch,0.0,0,0.0,0.0,0.0,0
