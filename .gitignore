@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+data/hf_cache/
+data/raw/
+data/live/
+*.parquet
+!data/sample/*.parquet
+.DS_Store
+learn/
