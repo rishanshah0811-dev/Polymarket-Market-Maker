@@ -6,9 +6,9 @@ Measuring how volatile prediction-market prices are, and using that to make mark
 
 ## Headline results so far (Jan–Sep 2025, 19,043 markets, 27M five-minute price changes)
 
-- Volatility explodes near resolution: in deadline markets, an hour in the final 15 minutes carries about 330× the variance of an hour three weeks out.
-- For news-driven markets, the parameter-free Archak–Ipeirotis theory gets the **shape** right (price slope 0.7–1.1 vs 1; a time effect consistent with 1/τ) but the **level** is 3–4× too low. It fails outright for games and crypto up/down markets, where information arrives in a window.
-- News markets turn jumpy at the end (about 67% of variance from jumps in the final 15 minutes); crypto up/down markets stay mostly smooth.
+- Volatility explodes near resolution: in deadline markets, an hour in the final 15 minutes carries about 270× the variance of an hour three weeks out.
+- For news-driven markets, the parameter-free Archak–Ipeirotis theory gets the **shape** right (price slope 0.6–1.0 vs 1; a time effect consistent with 1/τ) but the **level** is 4–6× too low. It fails outright for games and crypto up/down markets, where information arrives in a window.
+- News markets turn jumpy at the end (about 65% of variance from jumps in the final 15 minutes); crypto up/down markets stay mostly smooth.
 - Checked against simulations: the method finds no time effect where none exists, and a naive jump estimator that reported 67% jumps in jump-free data was caught and fixed.
 - **Market-making backtest** (3,058 validation markets, Sep 2025; fit Jan–Jun, tune Jul–Aug; two fill rules; 57 variants each): volatility-surface quoting beat a fixed-spread maker by about $41k (95% CI $34–48k), mostly by avoiding adverse selection. Its edge over constant-volatility quoting was positive but borderline significant (p ≈ 0.05–0.07), and absolute profitability isn't established (all strategies lost money in the tuning months under pessimistic fills).
 
