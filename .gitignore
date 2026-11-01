@@ -10,4 +10,5 @@ data/live/
 *.parquet
 !data/sample/*.parquet
 .DS_Store
+prompts/
 learn/

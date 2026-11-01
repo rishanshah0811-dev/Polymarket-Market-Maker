@@ -2,7 +2,7 @@
 
 Measuring how volatile prediction-market prices are, and using that to make markets better.
 
-**Status:** milestone 1 of 6 (setup) complete.
+**Status:** milestone 2 of 6 (data exploration) complete. See `results/m2_findings.md`.
 
 ## The question
 
@@ -20,7 +20,9 @@ Theory papers (Archak & Ipeirotis 2008; Dalen 2025; Feil & Nendel 2026) predict 
 
 ```bash
 uv sync
-make check     # lint + type checks + tests
+make check                               # lint + type checks + tests
+uv run python scripts/download_data.py   # ~0.5 GB of trades (Jan–Sep 2025)
+uv run python scripts/explore_m2.py      # milestone 2 tables and charts
 ```
 
 ## Layout

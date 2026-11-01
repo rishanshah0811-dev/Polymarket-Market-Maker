@@ -1,0 +1,5 @@
+market_type,markets,trades,volume_musd,median_trades,median_life_h,markets_ge_200_trades,share_resolved_yes,share_trading_after_close
+updown,14812,8508391,297.0,307.0,10.7,8859,0.509,0.849
+other,16226,7275825,858.5,35.0,31.1,4078,0.385,0.449
+game,10895,5177240,966.8,159.0,27.2,5089,0.445,0.225
+deadline,2342,4927113,793.2,633.5,606.2,1813,0.292,0.556
