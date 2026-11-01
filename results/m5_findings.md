@@ -21,10 +21,10 @@ Total P&L on the hold-out, pessimistic fills: naive −$686k, const-vol −$430k
 
 ## What went wrong: the world changed
 
-In autumn 2025 Polymarket launched **15-minute crypto up/down markets** with a new name format (`btc-updown-15m-…`). Our rule only recognised `…-up-or-down-…`, so about 22,800 of them were labelled **"other"** (slow news markets).
+In autumn 2025 Polymarket launched **15-minute crypto up/down markets** with a new name format (`btc-updown-15m-…`). Our rule only recognised `…-up-or-down-…`, so about 23,100 of them were labelled **"other"** (slow news markets).
 
 - None of these markets existed in Jan–Sep 2025, so no earlier result was affected.
-- The const-vol strategy suffered most: it quoted these fast markets with a slow-market volatility number and lost $424k on them.
+- The const-vol strategy suffered most: it quoted these fast markets with a slow-market volatility number and lost about $400k on them.
 
 This is a classic out-of-sample failure: **a hand-written rule silently stopped matching reality.** The pre-registered numbers are the honest record of what would have happened live.
 
