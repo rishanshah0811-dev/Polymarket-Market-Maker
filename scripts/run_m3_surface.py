@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 
-from pmmm.data.polymarket_v1 import COLUMNS
+from pmmm.data.polymarket_v1 import scan_trades
 from pmmm.vol.grid import build_grid, effective_resolution
 from pmmm.vol.surface import (
     P_EDGES,
@@ -171,11 +171,7 @@ def main() -> None:
     markets = pl.read_parquet(DERIVED / "markets_study.parquet").filter(
         pl.col("n_trades") >= MIN_TRADES
     )
-    lf = (
-        pl.scan_parquet(GLOB)
-        .select(COLUMNS)
-        .join(markets.lazy().select("condition_id"), on="condition_id")
-    )
+    lf = scan_trades(GLOB).join(markets.lazy().select("condition_id"), on="condition_id")
     er = effective_resolution(lf)
     er.write_parquet(DERIVED / "effective_resolution.parquet")
     types = markets.select("condition_id", "market_type", "close_ts")

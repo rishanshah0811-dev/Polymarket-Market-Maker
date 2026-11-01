@@ -47,6 +47,27 @@ COLUMNS = [
 ]
 
 
+STUDY_GLOB = (
+    "data/hf_cache/datasets--TimeSeventeen--Polymarket-v1/snapshots/*/daily_aligned/2025_0*.parquet"
+)
+
+
+def scan_trades(glob: str = STUDY_GLOB) -> pl.LazyFrame:
+    """Lazily scan trade files, numbering rows in file order as `row`.
+
+    Many trades share the same block timestamp (one block every ~2 s). Sorting by
+    time alone would put those ties in a random order, so results could change
+    between runs. `row` keeps the original on-chain order as a tie-breaker.
+    """
+    return pl.scan_parquet(glob).select(COLUMNS).with_row_index("row")
+
+
+def time_order(frame: pl.LazyFrame | pl.DataFrame) -> list[str]:
+    """Columns to sort trades by: time, then file order when available."""
+    names = frame.collect_schema().names()
+    return ["block_timestamp", "row"] if "row" in names else ["block_timestamp"]
+
+
 def day_filename(d: date) -> str:
     return f"daily_aligned/{d:%Y_%m_%d}.parquet"
 

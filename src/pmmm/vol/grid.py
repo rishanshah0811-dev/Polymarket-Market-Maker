@@ -19,6 +19,7 @@ from __future__ import annotations
 import polars as pl
 
 from pmmm.core.prob import DEFAULT_EPS
+from pmmm.data.polymarket_v1 import time_order
 
 LOCK = 0.98  # price beyond which we treat the answer as known
 
@@ -29,10 +30,9 @@ def effective_resolution(trades: pl.LazyFrame | pl.DataFrame, lock: float = LOCK
     The winning side is the side of the final trade. Markets whose final trade is not
     beyond the lock level get no T* and are left out.
     """
-    lf = trades.lazy().select("condition_id", "block_timestamp", "p_event")
-    last = lf.group_by("condition_id").agg(
-        pl.col("p_event").sort_by("block_timestamp").last().alias("last_p")
-    )
+    order = time_order(trades)
+    lf = trades.lazy().select("condition_id", "p_event", *order)
+    last = lf.group_by("condition_id").agg(pl.col("p_event").sort_by(order).last().alias("last_p"))
     side = last.with_columns(
         pl.when(pl.col("last_p") >= lock)
         .then(1)
@@ -84,7 +84,8 @@ def build_grid(
       condition_id, slot_ts (start of slot), p0 (price at start), tau_h (hours from
       slot start to T), r_logit, r_p (change over the slot), traded (any trade in slot).
     """
-    lf = trades.lazy().select("condition_id", "block_timestamp", "p_event")
+    order = time_order(trades)
+    lf = trades.lazy().select("condition_id", "p_event", *order)
     lf = lf.join(ends.lazy().select("condition_id", "t_end"), on="condition_id").filter(
         (pl.col("block_timestamp") < pl.col("t_end"))
         & (pl.col("block_timestamp") >= pl.col("t_end") - max_tau_s)
@@ -92,7 +93,7 @@ def build_grid(
     per_slot = (
         lf.with_columns((pl.col("block_timestamp") // dt_s).alias("slot"))
         .group_by("condition_id", "slot")
-        .agg(pl.col("p_event").sort_by("block_timestamp").last().alias("p_last"))
+        .agg(pl.col("p_event").sort_by(order).last().alias("p_last"))
     )
     span = (
         per_slot.group_by("condition_id")

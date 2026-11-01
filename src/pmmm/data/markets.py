@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import polars as pl
 
+from pmmm.data.polymarket_v1 import time_order
+
 MARKET_TYPES = ("updown", "game", "deadline", "other")
 
 
@@ -40,6 +42,7 @@ def classify_market_type(slug: pl.Expr, category: pl.Expr, label1: pl.Expr) -> p
 def build_market_table(trades: pl.LazyFrame | pl.DataFrame) -> pl.DataFrame:
     """Summarise trades (Polymarket-v1 columns) into one row per market."""
     lf = trades.lazy()
+    order = time_order(lf)
     label1 = (
         lf.filter(pl.col("outcome_seq") == 1)
         .group_by("condition_id")
@@ -55,7 +58,7 @@ def build_market_table(trades: pl.LazyFrame | pl.DataFrame) -> pl.DataFrame:
         pl.col("close_at").first().dt.epoch("s").alias("close_ts"),
         pl.col("opens_at").first().dt.epoch("s").alias("open_ts"),
         pl.col("winning_outcome_label").drop_nulls().first().alias("winner"),
-        pl.col("p_event").sort_by("block_timestamp").last().alias("last_p"),
+        pl.col("p_event").sort_by(order).last().alias("last_p"),
     )
     out = summary.join(label1, on="condition_id", how="left").with_columns(
         classify_market_type(pl.col("slug"), pl.col("category"), pl.col("label1")).alias(

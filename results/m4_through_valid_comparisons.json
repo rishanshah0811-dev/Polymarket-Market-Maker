@@ -1,0 +1,26 @@
+{
+  "surface - const_vol": {
+    "pnl_diff_usd": 3275.1122295842542,
+    "ci95_lo": -766.616547059268,
+    "ci95_hi": 7439.752944857293,
+    "bootstrap_p_le_0": 0.0535
+  },
+  "surface - naive": {
+    "pnl_diff_usd": 41347.30766227974,
+    "ci95_lo": 34621.77777306006,
+    "ci95_hi": 48377.68008243961,
+    "bootstrap_p_le_0": 0.0
+  },
+  "surface_pullback - surface": {
+    "pnl_diff_usd": 357.06332553114373,
+    "ci95_lo": -615.5686542284411,
+    "ci95_hi": 1164.7994427985898,
+    "bootstrap_p_le_0": 0.2165
+  },
+  "surface_pullback - const_vol": {
+    "pnl_diff_usd": 3632.1755551153983,
+    "ci95_lo": -424.7577598066951,
+    "ci95_hi": 7741.460622615509,
+    "bootstrap_p_le_0": 0.039
+  }
+}

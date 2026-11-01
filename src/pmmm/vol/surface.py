@@ -62,7 +62,7 @@ def add_buckets(grid: pl.DataFrame) -> pl.DataFrame:
         .select("condition_id", "slot_ts", "bp_logit", "bp_p", "bp_time_h")
     )
     return (
-        grid.join(refresh, on=["condition_id", "slot_ts"], how="left")
+        grid.join(refresh, on=["condition_id", "slot_ts"], how="left", maintain_order="left")
         .with_columns(pl.col("bp_logit", "bp_p", "bp_time_h").fill_null(0.0))
         .with_columns(
             _bucket("p0", P_EDGES).alias("p_bin"),
@@ -74,15 +74,19 @@ def add_buckets(grid: pl.DataFrame) -> pl.DataFrame:
 
 def per_market_cell_sums(bucketed: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
     """Sums per (cell, market): the building blocks for rates and the bootstrap."""
-    return bucketed.group_by([*keys, "condition_id"]).agg(
-        pl.len().alias("n"),
-        (pl.col("r_logit") ** 2).sum().alias("ss_logit"),
-        pl.col("bp_logit").sum().alias("bp_logit"),
-        (pl.col("r_p") ** 2).sum().alias("ss_p"),
-        pl.col("bp_p").sum().alias("bp_p"),
-        pl.col("bp_time_h").sum().alias("bp_time_h"),
-        pl.col("traded").mean().alias("traded_share"),
-    )
+    return (
+        bucketed.group_by([*keys, "condition_id"])
+        .agg(
+            pl.len().alias("n"),
+            (pl.col("r_logit") ** 2).sum().alias("ss_logit"),
+            pl.col("bp_logit").sum().alias("bp_logit"),
+            (pl.col("r_p") ** 2).sum().alias("ss_p"),
+            pl.col("bp_p").sum().alias("bp_p"),
+            pl.col("bp_time_h").sum().alias("bp_time_h"),
+            pl.col("traded").mean().alias("traded_share"),
+        )
+        .sort([*keys, "condition_id"])
+    )  # fixed order -> identical results on every run
 
 
 def _bootstrap_ratio_ci(

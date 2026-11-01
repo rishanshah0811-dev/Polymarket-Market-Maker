@@ -18,7 +18,7 @@ import numpy as np
 import polars as pl
 
 from pmmm.data.markets import MARKET_TYPES, build_market_table
-from pmmm.data.polymarket_v1 import COLUMNS
+from pmmm.data.polymarket_v1 import scan_trades
 
 GLOB = (
     "data/hf_cache/datasets--TimeSeventeen--Polymarket-v1/snapshots/*/daily_aligned/2025_0*.parquet"
@@ -31,7 +31,7 @@ MIN_TRADES = 200  # markets with fewer trades are too thin to measure volatility
 def main() -> None:
     RES.mkdir(exist_ok=True)
     DERIVED.mkdir(parents=True, exist_ok=True)
-    lf = pl.scan_parquet(GLOB).select(COLUMNS)
+    lf = scan_trades(GLOB)
 
     markets = build_market_table(lf)
     markets.write_parquet(DERIVED / "markets_study.parquet")
