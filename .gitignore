@@ -11,4 +11,5 @@ data/live/
 !data/sample/*.parquet
 .DS_Store
 prompts/
+data/holdout_download.log
 learn/
