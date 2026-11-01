@@ -20,7 +20,9 @@ import polars as pl
 from pmmm.data.markets import MARKET_TYPES, build_market_table
 from pmmm.data.polymarket_v1 import COLUMNS
 
-GLOB = "data/hf_cache/datasets--TimeSeventeen--Polymarket-v1/snapshots/*/daily_aligned/2025_0*.parquet"
+GLOB = (
+    "data/hf_cache/datasets--TimeSeventeen--Polymarket-v1/snapshots/*/daily_aligned/2025_0*.parquet"
+)
 RES = Path("results")
 DERIVED = Path("data/derived")
 MIN_TRADES = 200  # markets with fewer trades are too thin to measure volatility
@@ -44,7 +46,10 @@ def main() -> None:
             pl.col("life_hours").median().round(1).alias("median_life_h"),
             (pl.col("n_trades") >= MIN_TRADES).sum().alias(f"markets_ge_{MIN_TRADES}_trades"),
             pl.col("resolved_yes").mean().round(3).alias("share_resolved_yes"),
-            (pl.col("last_ts") > pl.col("close_ts")).mean().round(3).alias("share_trading_after_close"),
+            (pl.col("last_ts") > pl.col("close_ts"))
+            .mean()
+            .round(3)
+            .alias("share_trading_after_close"),
         )
         .sort("trades", descending=True)
     )
@@ -82,7 +87,9 @@ def main() -> None:
         sub = trades.filter(pl.col("market_type") == t)
         axes[0].hist(sub["p_event"].to_numpy(), bins=50, histtype="step", density=True, label=t)
         h = sub["h_to_end"].to_numpy()
-        axes[1].hist(np.log10(np.clip(h, 1 / 60, None)), bins=60, histtype="step", density=True, label=t)
+        axes[1].hist(
+            np.log10(np.clip(h, 1 / 60, None)), bins=60, histtype="step", density=True, label=t
+        )
     axes[0].set_xlabel("trade price (probability of the event)")
     axes[0].set_title("Trade prices")
     axes[1].set_xlabel("hours before the market's last trade (log10; 0 = 1h, 1 = 10h, 2 = 100h)")
@@ -92,7 +99,9 @@ def main() -> None:
         a.legend()
     fig.tight_layout()
     fig.savefig(RES / "m2_price_and_timing.png", dpi=150)
-    print(f"busy markets (>= {MIN_TRADES} trades): {busy.height:,}; their trades: {trades.height:,}")
+    print(
+        f"busy markets (>= {MIN_TRADES} trades): {busy.height:,}; their trades: {trades.height:,}"
+    )
 
 
 if __name__ == "__main__":

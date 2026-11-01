@@ -23,7 +23,10 @@ def main() -> None:
     which = sys.argv[1] if len(sys.argv) > 1 else "study"
     patterns = PATTERNS["study"] + PATTERNS["holdout"] if which == "all" else PATTERNS[which]
     path = snapshot_download(
-        REPO_ID, repo_type="dataset", allow_patterns=patterns, cache_dir=str(CACHE_DIR),
+        REPO_ID,
+        repo_type="dataset",
+        allow_patterns=patterns,
+        cache_dir=str(CACHE_DIR),
         max_workers=4,
     )
     print(path)

@@ -2,7 +2,14 @@
 
 Measuring how volatile prediction-market prices are, and using that to make markets better.
 
-**Status:** milestone 2 of 6 (data exploration) complete. See `results/m2_findings.md`.
+**Status:** milestone 3 of 6 (volatility surface) complete. See `results/m3_findings.md`.
+
+## Headline results so far (Jan–Sep 2025, 19,043 markets, 27M five-minute price changes)
+
+- Volatility explodes near resolution: in deadline markets, an hour in the final 15 minutes carries about 330× the variance of an hour three weeks out.
+- For news-driven markets, the parameter-free Archak–Ipeirotis theory gets the **shape** right (price slope 0.7–1.1 vs 1; a time effect consistent with 1/τ) but the **level** is 3–4× too low. It fails outright for games and crypto up/down markets, where information arrives in a window.
+- News markets turn jumpy at the end (about 67% of variance from jumps in the final 15 minutes); crypto up/down markets stay mostly smooth.
+- Checked against simulations: the method finds no time effect where none exists, and a naive jump estimator that reported 67% jumps in jump-free data was caught and fixed.
 
 ## The question
 
@@ -23,10 +30,13 @@ uv sync
 make check                               # lint + type checks + tests
 uv run python scripts/download_data.py   # ~0.5 GB of trades (Jan–Sep 2025)
 uv run python scripts/explore_m2.py      # milestone 2 tables and charts
+uv run python scripts/run_m3_surface.py  # milestone 3 surface, theory test (~1 min, ~8 GB RAM)
+cd scripts && uv run python check_m3_lockin_bias.py  # simulation checks
 ```
 
 ## Layout
 
 - `src/pmmm/core`: maths helpers (log-odds, etc.)
-- `src/pmmm/data`: dataset download and cleaning
+- `src/pmmm/data`: dataset download, cleaning, market table
+- `src/pmmm/vol`: resolution time, price grid, volatility estimators, surface, theory
 - `CONTRACT.md`: data format shared with the C++ feed engine

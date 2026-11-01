@@ -10,9 +10,7 @@ SAMPLE = Path("data/sample/trades_2025_08_21_sample.parquet")
 
 def _classify(slug: str, category: str, label1: str) -> str:
     df = pl.DataFrame({"s": [slug], "c": [category], "l": [label1]})
-    return str(
-        df.select(classify_market_type(pl.col("s"), pl.col("c"), pl.col("l"))).item()
-    )
+    return str(df.select(classify_market_type(pl.col("s"), pl.col("c"), pl.col("l"))).item())
 
 
 def test_classification_rules() -> None:

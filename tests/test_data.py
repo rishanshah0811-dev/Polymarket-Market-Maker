@@ -19,7 +19,7 @@ def test_clean_trades_is_valid_and_sorted() -> None:
     assert df["p_event"].max() < 1  # type: ignore[operator]
     assert set(df["D"].unique().to_list()) <= {1, -1}
     # Within each market, timestamps never go backwards.
-    backwards = df.with_columns(
-        (pl.col("ts").diff().over("condition_id") < 0).alias("bad")
-    )["bad"].sum()
+    backwards = df.with_columns((pl.col("ts").diff().over("condition_id") < 0).alias("bad"))[
+        "bad"
+    ].sum()
     assert backwards == 0
