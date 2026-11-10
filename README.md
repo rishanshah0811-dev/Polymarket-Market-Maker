@@ -2,7 +2,7 @@
 
 Measuring how volatile prediction-market prices are, and using that to make markets better.
 
-**Status:** milestone 6 of 6 (live paper trading) running; milestones 1–5 complete. See `results/m3_findings.md`, `results/m4_findings.md` and `results/m5_findings.md`.
+**Status:** all 6 milestones complete. See `results/m3_findings.md`, `results/m4_findings.md`, `results/m5_findings.md` and `results/m6_findings.md`.
 
 ## Headline results so far (Jan–Sep 2025, 19,043 markets, 27M five-minute price changes)
 
@@ -12,6 +12,7 @@ Measuring how volatile prediction-market prices are, and using that to make mark
 - Checked against simulations: the method finds no time effect where none exists, and a naive jump estimator that reported 67% jumps in jump-free data was caught and fixed.
 - **Market-making backtest** (3,058 validation markets, Sep 2025; fit Jan–Jun, tune Jul–Aug; two fill rules; 57 variants each): volatility-surface quoting beat a fixed-spread maker by about $41k (95% CI $34–48k), mostly by avoiding adverse selection. Its edge over constant-volatility quoting was positive but borderline significant (p ≈ 0.05–0.07), and absolute profitability isn't established (all strategies lost money in the tuning months under pessimistic fills).
 - **Pre-registered hold-out test** (36,921 new markets, Oct–Dec 2025, frozen settings): surface quoting beat the fixed spread by $573–627k and constant-volatility quoting by $332–371k (95% CIs above zero), but **lost money overall** (−$35k to −$59k). Diagnosed a label-drift failure (Polymarket's new 15-minute markets used a new name format). A clearly labelled post-hoc fix kept both comparisons significant, and the surface came out about break-even under optimistic fills.
+- **Live paper trading** (Polymarket's real order book, 1–4 Nov 2026, 194 markets, 29 of 80 hours captured, no orders sent): every strategy lost money (naive −$424, const-vol −$211, surface −$177, surface+pullback −$28, pessimistic fills, after settling at real outcomes). The ordering matches the hold-out, but only "pullback beats surface" is significant (+$149, 95% CI $106–195) on this small sample. Market-by-market review found two problems the aggregate backtest hid: quotes capped at 0.99 kept selling after races were called, and the live filter let football matches in.
 
 ## The question
 
@@ -40,6 +41,7 @@ uv run python scripts/run_m5_holdout.py posthoc  # milestone 5 (pre-registered r
 uv run python scripts/run_m6_live.py --hours 24  # live paper trading (market data only, no orders)
 uv run python scripts/m6_status.py               # how the latest live session is doing
 uv run python scripts/run_m6_live.py --replay <session>  # replay a recorded session offline
+uv run python scripts/m6_analyse.py <session>    # replay, settle at real outcomes, summarise (~1 h)
 ```
 
 ## Layout
