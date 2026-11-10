@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from pmmm.mm.backtest import STRATEGY_NAMES, Params, _bucket
-from pmmm.mm.quoting import fixed_quotes, logit_quotes, snap_quotes
+from pmmm.mm.quoting import P_MAX, P_MIN, fixed_quotes, logit_quotes, snap_quotes
 from pmmm.vol.surface import P_EDGES, TAU_EDGES_H
 
 PE, TE = np.array(P_EDGES), np.array(TAU_EDGES_H)
@@ -109,6 +109,12 @@ def quote_for(tr: Trader, m: MarketState, now: float) -> tuple[float | None, flo
     else:
         bid_out = bid
     ask_out: float | None = None if tr.q <= -p.q_max else ask
+    # Quotes are capped at 0.01-0.99. Once the book is beyond the cap, a capped
+    # quote would sit on the wrong side of fair value, so don't post it.
+    if p.pull_capped and m.fair >= P_MAX:
+        ask_out = None
+    if p.pull_capped and m.fair <= P_MIN:
+        bid_out = None
     return bid_out, ask_out
 
 

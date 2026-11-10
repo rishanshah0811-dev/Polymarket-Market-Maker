@@ -1,0 +1,66 @@
+{
+  "fee_rate": 0.0,
+  "markets": {
+    "deadline": 475,
+    "other": 3941,
+    "updown": 32505
+  },
+  "through": {
+    "H1 surface > naive": {
+      "diff_usd": 665201.9634960387,
+      "ci95_lo": 639092.6532859582,
+      "ci95_hi": 693052.9906313353,
+      "bootstrap_p_le_0": 0.0,
+      "supported": true
+    },
+    "H2 surface > const_vol": {
+      "diff_usd": 34055.254502276606,
+      "ci95_lo": 17819.511346874442,
+      "ci95_hi": 51763.14602542899,
+      "bootstrap_p_le_0": 0.0,
+      "supported": true
+    },
+    "H4 pullback > surface": {
+      "diff_usd": 4502.064701152745,
+      "ci95_lo": 629.38541064919,
+      "ci95_hi": 8137.339394327164,
+      "bootstrap_p_le_0": 0.015,
+      "supported": true
+    },
+    "H3 surface > 0": {
+      "pnl_usd": -11322.858484337703,
+      "ci95_lo": -21595.13356205552,
+      "ci95_hi": -1768.7825684715795,
+      "supported": false
+    }
+  },
+  "touch": {
+    "H1 surface > naive": {
+      "diff_usd": 618377.5881282244,
+      "ci95_lo": 588340.4660380256,
+      "ci95_hi": 649991.0800293859,
+      "bootstrap_p_le_0": 0.0,
+      "supported": true
+    },
+    "H2 surface > const_vol": {
+      "diff_usd": 48549.14706507554,
+      "ci95_lo": 28862.47412942334,
+      "ci95_hi": 71479.1122014118,
+      "bootstrap_p_le_0": 0.0,
+      "supported": true
+    },
+    "H4 pullback > surface": {
+      "diff_usd": -12413.057360568173,
+      "ci95_lo": -27102.24760232899,
+      "ci95_hi": 725.7758788785075,
+      "bootstrap_p_le_0": 0.97,
+      "supported": false
+    },
+    "H3 surface > 0": {
+      "pnl_usd": 14166.774587678141,
+      "ci95_lo": -2095.273634616869,
+      "ci95_hi": 32019.721788347546,
+      "supported": false
+    }
+  }
+}

@@ -25,6 +25,10 @@ Other honesty rules built in:
   * **Inventory limit:** I stop buying (or selling) once I hold q_max shares.
   * At the end, whatever I still hold **settles** at $1 or $0.
   * Fees: Polymarket charged no fees on these markets in 2025 (checked in the data).
+  * `pull_capped` (off by default, so milestones 4-5 reproduce exactly): quotes are
+    capped at 0.01-0.99, so once fair value reaches 0.99 our ask would sit at or
+    below it and sell the near-certain winner cheap. With the flag on, we simply
+    don't quote that side (and likewise the bid at 0.01). Found in milestone 6.
 """
 
 from __future__ import annotations
@@ -36,7 +40,7 @@ import numpy as np
 from numba import njit
 from numpy.typing import NDArray
 
-from pmmm.mm.quoting import fixed_quotes, logit_quotes
+from pmmm.mm.quoting import P_MAX, P_MIN, fixed_quotes, logit_quotes
 
 STRAT_NAIVE, STRAT_CONST, STRAT_SURFACE, STRAT_SURFACE_PULLBACK = 0, 1, 2, 3
 STRATEGY_NAMES = {0: "naive", 1: "const_vol", 2: "surface", 3: "surface_pullback"}
@@ -58,6 +62,7 @@ class Params:
     q_max: float = 500.0  # inventory limit in shares
     fresh_s: int = 1800  # how recent bid/ask stand-ins must be to average them
     at_touch: bool = False  # optimistic fill rule: also fill at exactly our price
+    pull_capped: bool = False  # don't quote a side the 0.01/0.99 cap would put past fair value
 
 
 @njit(cache=True)
@@ -76,6 +81,15 @@ def _bucket(v: float, edges: NDArray[np.float64]) -> int:
 
 @njit(cache=True)
 def _fair_value(lb_p: float, lb_t: int, ls_p: float, ls_t: int, now: int, fresh_s: int) -> float:
+    """Fair value clipped to [0.01, 0.99]; -1 if nothing seen yet."""
+    m = _raw_fair_value(lb_p, lb_t, ls_p, ls_t, now, fresh_s)
+    return m if m < 0 else min(max(m, 0.01), 0.99)
+
+
+@njit(cache=True)
+def _raw_fair_value(
+    lb_p: float, lb_t: int, ls_p: float, ls_t: int, now: int, fresh_s: int
+) -> float:
     """Average the latest buyer- and seller-initiated prices if both are fresh and
     not crossed; otherwise use whichever is more recent. Returns -1 if nothing seen yet."""
     if lb_t < 0 and ls_t < 0:
@@ -87,7 +101,7 @@ def _fair_value(lb_p: float, lb_t: int, ls_p: float, ls_t: int, now: int, fresh_
         m = lb_p
     else:
         m = ls_p
-    return min(max(m, 0.01), 0.99)
+    return m
 
 
 @njit(cache=True)
@@ -115,6 +129,7 @@ def run_market(
     q_max: float,
     fresh_s: int,
     at_touch: bool = False,
+    pull_capped: bool = False,
 ) -> tuple[
     NDArray[np.int64],
     NDArray[np.int8],
@@ -152,9 +167,10 @@ def run_market(
             else:
                 ls_p, ls_t = price[j], ts[j]
             j += 1
-        m = _fair_value(lb_p, lb_t, ls_p, ls_t, now, fresh_s)
-        if m < 0:
+        m_raw = _raw_fair_value(lb_p, lb_t, ls_p, ls_t, now, fresh_s)
+        if m_raw < 0:
             continue
+        m = min(max(m_raw, 0.01), 0.99)
         tau_h = (t_end - now) / 3600.0
         x = math.log(m / (1.0 - m))
         if strategy == 0:
@@ -173,6 +189,11 @@ def run_market(
                 if strategy == 3 and (tau_h < tau_stop_h or var > var_cap):
                     continue
             bid, ask = logit_quotes(x, var, hold_h, q, q_max, c, kappa, d_floor)
+        if pull_capped:
+            if m_raw >= P_MAX:
+                ask = math.inf  # no ask: a capped ask would sell below fair value
+            if m_raw <= P_MIN:
+                bid = -math.inf
         quoted += 1
         if side[i] > 0 and price[i] > ask + slack and q > -q_max:
             qty = min(size, shares[i], q + q_max)

@@ -39,6 +39,8 @@ The classifier was fixed to also recognise `-updown-`. Settings and surface are 
 | H3 surface is profitable | −$19.2k [−29.6k, −9.1k] ✘ | +$11.0k [−5.4k, 28.9k] ✘ (not significant) |
 | H4 pullback beats surface | +$10.9k [6.4k, 15.1k] ✔ | −$10.6k [−25.2k, 2.8k] ✘ |
 
+A second post-hoc rerun after milestone 6 also stops quoting past the 0.01/0.99 cap (`m5_capfix_*`). Surface loses less (−$11.3k pessimistic, +$14.2k optimistic, still not significant), and H1, H2 and the conclusions below are unchanged. Details in [m6_findings.md](m6_findings.md).
+
 ## Conclusions across milestones 4 and 5
 
 1. **Volatility-aware quoting beats a fixed spread, every time.** It held in tuning, validation and hold-out, under both fill rules, by $40k–$670k depending on the sample. This is the project's strongest result.

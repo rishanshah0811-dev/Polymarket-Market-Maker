@@ -185,6 +185,7 @@ def run_strategy(markets: list[dict], p: Params, tables: dict, consts: dict) -> 
             p.q_max,
             p.fresh_s,
             p.at_touch,
+            p.pull_capped,
         )
         f_ts, f_sd, f_px, f_q, f_mid = f_ts[:nf], f_sd[:nf], f_px[:nf], f_q[:nf], f_mid[:nf]
         row = {

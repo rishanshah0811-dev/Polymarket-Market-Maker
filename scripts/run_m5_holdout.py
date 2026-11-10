@@ -5,11 +5,16 @@ no tuning, run once.
 
 Run:  uv run python scripts/run_m5_holdout.py            (writes results/m5_*)
       uv run python scripts/run_m5_holdout.py posthoc    (writes results/m5_posthoc_*)
+      uv run python scripts/run_m5_holdout.py capfix     (writes results/m5_capfix_*)
 
 The pre-registered results (m5_*) came from git commit 1ba9012, before the market
 classifier learned Polymarket's new "btc-updown-15m-..." name format. Rerunning
 today with the fixed classifier is a post-hoc check, so it is written under a
 different name and never overwrites the pre-registered files.
+
+"capfix" is a second post-hoc check, added after milestone 6: same as posthoc, plus
+quotes are pulled when fair value is beyond the 0.01/0.99 cap (Params.pull_capped).
+It measures how much that cap cost.
 """
 
 from __future__ import annotations
@@ -37,12 +42,13 @@ HOLD_GLOB = (
 )
 HOLD_END = int(datetime(2026, 1, 1, tzinfo=UTC).timestamp())
 RES = Path("results")
-PREFIX = "m5_posthoc" if len(sys.argv) > 1 and sys.argv[1] == "posthoc" else "m5"
+MODE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("posthoc", "capfix") else ""
+PREFIX = f"m5_{MODE}" if MODE else "m5"
 DERIVED = Path("data/derived")
 NAME_TO_CODE = {v: k for k, v in STRATEGY_NAMES.items()}
 
 
-def frozen_params(tag: str) -> dict[int, Params]:
+def frozen_params(tag: str, pull_capped: bool = False) -> dict[int, Params]:
     """Best variant per strategy from the milestone 4 tuning log (as pre-registered)."""
     t = pl.read_csv(RES / f"m4_{tag}_tuning_log.csv")
     best = t.sort("pnl_usd", descending=True).group_by("strategy", maintain_order=True).first()
@@ -63,6 +69,7 @@ def frozen_params(tag: str) -> dict[int, Params]:
             q_max=r["q_max"],
             fresh_s=int(r["fresh_s"]),
             at_touch=bool(r["at_touch"]),
+            pull_capped=pull_capped,
         )
     return out
 
@@ -126,7 +133,7 @@ def main() -> None:
 
     report: dict = {"fee_rate": raw_fees, "markets": dict(counts.iter_rows())}
     for tag in ("through", "touch"):
-        params = frozen_params(tag)
+        params = frozen_params(tag, pull_capped=MODE == "capfix")
         per_market, rows = {}, []
         for code, p in sorted(params.items()):
             pm = m4.run_strategy(markets, p, tables, consts)

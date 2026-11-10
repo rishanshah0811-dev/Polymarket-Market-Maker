@@ -127,3 +127,24 @@ def test_post_only_never_crosses_the_book() -> None:
     tr.q = -400.0
     on_book(m, 0.48, 0.52, 0.50, 0.50, 0.01, now=0.0)
     assert tr.live_bid is not None and tr.live_bid <= 0.51
+
+
+def test_pull_capped_drops_the_ask_when_the_book_is_above_the_cap() -> None:
+    for pull, expect_ask in ((False, True), (True, False)):
+        m = _market(Params(strategy=0, half_spread=0.02, kappa=0.0, latency_s=0, pull_capped=pull))
+        on_book(m, 0.994, 0.996, 0.995, 0.995, 0.001, now=0.0)
+        tr = m.traders["t"]
+        assert (tr.live_ask is not None) == expect_ask
+        on_trade(m, 0.997, 100, "BUY", now=1.0)
+        assert tr.fills == (1 if expect_ask else 0)
+
+
+def test_live_filter_skips_football_matches() -> None:
+    import sys
+
+    sys.path.insert(0, "scripts")
+    import run_m6_live as m6
+
+    assert m6.kind_of("ucl-por-nap-2026-11-04-por", ["Yes", "No"]) is None
+    assert m6.kind_of("will-the-democrats-win-the-texas-senate-race-in-2026", ["Yes", "No"])
+    assert m6.kind_of("btc-updown-15m-1793601900", ["Up", "Down"]) == "updown"

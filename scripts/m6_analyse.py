@@ -9,23 +9,28 @@ What it does (plain English):
      market-level bootstrap error bars, the same method as milestones 4 and 5.
 
 Usage:
-  uv run python scripts/m6_analyse.py 20261101_122841
+  uv run python scripts/m6_analyse.py 20261101_122841          # as run live
+  uv run python scripts/m6_analyse.py 20261101_122841 capfix   # post-hoc: both fixes
+
+"capfix" is a post-hoc rerun on the same recording with the two problems found in
+milestone 6 fixed: quotes beyond the 0.01/0.99 cap are pulled (Params.pull_capped),
+and football match markets are left out. Its files start with "capfix_".
 """
 
 from __future__ import annotations
 
 import json
-import re
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import polars as pl
 import run_m6_live as m6
 
-# Football (soccer) match markets slipped past the live game filter: slugs like
-# "ucl-por-nap-2026-11-04-por" ("will Porto win?"). Flag them so they can be shown apart.
-SPORTS = re.compile(r"^[a-z0-9]{2,5}-[a-z0-9]{2,4}-[a-z0-9]{2,4}-\d{4}-\d{2}-\d{2}")
+# Football match markets slipped past the live game filter in session 20261101_122841
+# (fixed since: run_m6_live.SPORTS). Flag them so they can be shown apart.
+SPORTS = m6.SPORTS
 
 
 def resolutions(sid: str, slugs: list[str]) -> dict[str, float | None]:
@@ -48,10 +53,17 @@ def coverage(sid: str) -> dict[str, float]:
     return {"span_h": span, "captured_h": span - lost, "gaps": len(big)}
 
 
-def replay_markets(sid: str) -> m6.Session:
+def replay_markets(sid: str, capfix: bool) -> m6.Session:
     folder = Path("data/live") / sid
     infos = json.loads((folder / "markets.json").read_text())
-    s = m6.Session(f"{sid}_replay", m6.export_surface(), m6.frozen())
+    params = m6.frozen()
+    if capfix:
+        params = {
+            tag: {k: replace(p, pull_capped=True) for k, p in by_code.items()}
+            for tag, by_code in params.items()
+        }
+        infos = [i for i in infos if not SPORTS.match(i["slug"])]
+    s = m6.Session(f"{sid}_replay", m6.export_surface(), params)
     for info in infos:
         s.add(info)
     last_t = 0.0
@@ -103,15 +115,17 @@ def compare(pm: pl.DataFrame, a: str, b: str, rule: str) -> tuple[float, float, 
 
 def main() -> None:
     sid = sys.argv[1]
+    capfix = len(sys.argv) > 2 and sys.argv[2] == "capfix"
+    pre = "capfix_" if capfix else ""
     out = Path("results/m6_live") / sid
     meta = json.loads((out / "session.json").read_text())
     live_settled = set(meta["settlements"])
     print("coverage:", {k: round(v, 1) for k, v in coverage(sid).items()})
 
-    s = replay_markets(sid)
+    s = replay_markets(sid, capfix)
     res = resolutions(sid, [m.slug for m in s.markets.values()])
     pm = per_market(s, res, live_settled)
-    pm.write_csv(out / "per_market.csv")
+    pm.write_csv(out / f"{pre}per_market.csv")
 
     print("\nreplay vs live final (P&L as the live run saw it at the end):")
     live = pl.read_csv(out / "final.csv").select("trader", pl.col("pnl_usd").alias("live"))
@@ -141,8 +155,8 @@ def main() -> None:
         .agg(pnl=pl.col("pnl").sum(), fills=pl.col("fills").sum())
         .sort("rule", "strategy", "kind")
     )
-    totals.write_csv(out / "totals.csv")
-    by_kind.write_csv(out / "by_kind.csv")
+    totals.write_csv(out / f"{pre}totals.csv")
+    by_kind.write_csv(out / f"{pre}by_kind.csv")
     with pl.Config(tbl_rows=60):
         print("\ntotals after settling every market:\n", totals)
         print("\nby kind:\n", by_kind.pivot(on="kind", index=["rule", "strategy"], values="pnl"))
@@ -171,7 +185,7 @@ def main() -> None:
         .head(8)
     )
     print("\nmarkets that cost the most (summed over all 8 traders):\n", worst)
-    (out / "summary.json").write_text(json.dumps(summary, indent=1))
+    (out / f"{pre}summary.json").write_text(json.dumps(summary, indent=1))
 
 
 if __name__ == "__main__":

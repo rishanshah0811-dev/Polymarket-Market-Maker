@@ -37,6 +37,7 @@ def _run(ts, px, sd, sh, t_end=10_000, settle=1.0, rates=RATES, **kw):  # type: 
         p.q_max,
         p.fresh_s,
         p.at_touch,
+        p.pull_capped,
     )
 
 
@@ -137,3 +138,17 @@ def test_at_touch_rule_also_fills_at_our_price() -> None:
     ts, px, sd, sh = [0, 1, 10], [0.51, 0.49, 0.52], [1, -1, 1], [50, 50, 50]
     assert _run(ts, px, sd, sh, kappa=0.0)[5] == 0  # trade AT our ask: pessimistic rule, no fill
     assert _run(ts, px, sd, sh, kappa=0.0, at_touch=True)[5] == 1  # optimistic rule: fill
+
+
+def test_capped_ask_sells_below_fair_unless_pulled() -> None:
+    # The market has locked in at 0.995 (a 0.001-tick market near the edge). Quotes are
+    # capped at 0.99, so the ask sits below fair value and buyers take it.
+    ts = [0, 1, 10, 11]
+    px = [0.996, 0.994, 0.997, 0.998]
+    sd = [1, -1, 1, 1]
+    sh = [100, 100, 100, 100]
+    *_, nf, cash, q, _ = _run(ts, px, sd, sh, kappa=0.0, settle=1.0)
+    assert nf == 2 and q == -200
+    assert cash == pytest.approx(200 * (0.99 - 1.0))  # a cent a share lost at settlement
+    *_, nf, cash, q, _ = _run(ts, px, sd, sh, kappa=0.0, settle=1.0, pull_capped=True)
+    assert nf == 0 and q == 0 and cash == 0

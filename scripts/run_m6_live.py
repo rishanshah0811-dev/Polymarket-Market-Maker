@@ -48,6 +48,9 @@ QUOTA = {"updown": 8, "deadline": 8, "other": 14}  # keep the market mix varied
 MIN_VOLUME = {"updown": 50.0, "deadline": 2000.0, "other": 2000.0}  # 24h volume, USD
 CTX = ssl.create_default_context(cafile=certifi.where())
 EXCLUDE = re.compile(r"(-vs-|spread|total|exact-score|game\d|-ou-|o-u|handicap|map-\d)")
+# Match markets like "ucl-por-nap-2026-11-04-por" (league-team-team-date-team): Yes/No,
+# so they passed EXCLUDE in the 4 Nov session, but they're games. Added after milestone 6.
+SPORTS = re.compile(r"^[a-z0-9]{2,5}-[a-z0-9]{2,4}-[a-z0-9]{2,4}-\d{4}-\d{2}-\d{2}")
 
 
 # ------------------------------------------------------------------ inputs
@@ -83,7 +86,7 @@ def kind_of(slug: str, outcomes: list[str]) -> str | None:
     """Same market kinds as the research; None = skip (games and sports props)."""
     if "up-or-down" in slug or "-updown-" in slug:
         return "updown"
-    if outcomes != ["Yes", "No"] or EXCLUDE.search(slug):
+    if outcomes != ["Yes", "No"] or EXCLUDE.search(slug) or SPORTS.match(slug):
         return None
     if re.search(r"(^|-)(by|before)-", slug):
         return "deadline"

@@ -71,8 +71,35 @@ Both the live run and the backtest quote until the market's *scheduled* close, w
 - Only the Yes token's trades are used.
 - 5 markets are still unresolved and marked at their last mid.
 
+## Post-hoc fixes (not pre-registered)
+
+After the write-up above, both problems were fixed and the same data was rerun. These results came after seeing the originals, so they're evidence, not proof. The as-run numbers above stay the official record.
+
+- **Cap fix** (`Params.pull_capped`, off by default so earlier results reproduce): when fair value is at or past 0.99, don't post an ask at all (and no bid at or below 0.01). Before, the ask was clamped to 0.99 and sold the near-certain winner cheap.
+- **Football filter:** `run_m6_live.SPORTS` drops match slugs such as `por-ben-2026-11-02`. That removes 12 of the 194 markets.
+
+**Live replay with both fixes** (182 markets, 178 resolved, `capfix_*` files):
+
+| strategy | as run (pessimistic) | fixed (pessimistic) | as run (optimistic) | fixed (optimistic) |
+|---|---|---|---|---|
+| naive | −$424 | −$241 | −$466 | −$309 |
+| const_vol | −$211 | −$34 | −$255 | −$104 |
+| surface | −$177 | −$30 | −$224 | −$103 |
+| surface + pullback | −$28 | −$10 | −$32 | −$14 |
+
+The fixes helped every strategy. For surface quoting (pessimistic) the $146 gain splits into $85 from the 5- and 15-minute crypto markets, which also end near 0 or 1 where the old cap kept selling, and $57 from "other" markets such as the called elections. Dropping football mattered only for naive and const_vol (−$37 and −$30). Surface fills fell from 330 to 75. Everything is still a loss. Pullback beats surface again (+$20, CI $9–33 pessimistic; +$89, CI $60–119 optimistic), and the other comparisons are still far too noisy to call.
+
+**Hold-out (milestone 5) rerun with the cap fix** (36,921 markets, on top of the label fix; `results/m5_capfix_*`):
+
+| hypothesis | through | touch |
+|---|---|---|
+| H1 surface beats naive | +$665k [639k, 693k] ✔ | +$618k [588k, 650k] ✔ |
+| H2 surface beats const-vol | +$34.1k [17.8k, 51.8k] ✔ | +$48.5k [28.9k, 71.5k] ✔ |
+| H3 surface is profitable | −$11.3k [−21.6k, −1.8k] ✘ | +$14.2k [−2.1k, 32.0k] ✘ (not significant) |
+| H4 pullback beats surface | +$4.5k [0.6k, 8.1k] ✔ | −$12.4k [−27.1k, 0.7k] ✘ |
+
+The cap had been costing the backtest too. Surface quoting loses $7.9k less under pessimistic fills (−$19.2k → −$11.3k), and its fills drop from 250k to 92k, so a lot of its old trading was the cheap selling near 0.99. None of the conclusions change: volatility-aware quoting still clearly beats a fixed spread and a single volatility number, and it still isn't reliably profitable.
+
 ## Next steps (not done)
 
-- Stop quoting once the price locks in beyond 0.98/0.02 (the effective resolution rule from milestone 3), or pull a side when the book has moved past the 0.01/0.99 cap. Then measure how much the cap cost the backtest.
-- Exclude football match slugs in the live filter.
-- Rerun on an always-on machine for a full, gap-free week, with these two fixes pre-registered first.
+- Rerun live on an always-on machine for a full, gap-free week, with both fixes switched on and the tests pre-registered first.
