@@ -7,7 +7,7 @@ Run:  uv run python scripts/run_m5_holdout.py            (writes results/m5_*)
       uv run python scripts/run_m5_holdout.py posthoc    (writes results/m5_posthoc_*)
       uv run python scripts/run_m5_holdout.py capfix     (writes results/m5_capfix_*)
 
-The pre-registered results (m5_*) came from git commit 1ba9012, before the market
+The pre-registered results (m5_*) came from git commit 623465c, before the market
 classifier learned Polymarket's new "btc-updown-15m-..." name format. Rerunning
 today with the fixed classifier is a post-hoc check, so it is written under a
 different name and never overwrites the pre-registered files.

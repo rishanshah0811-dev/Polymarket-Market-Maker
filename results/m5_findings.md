@@ -1,7 +1,7 @@
 # Milestone 5 findings: the one-time hold-out test (Oct–Dec 2025)
 
-- Plan: [m5_preregistration.md](m5_preregistration.md), committed before any hold-out data was loaded (commit `99649e1`).
-- Pre-registered results: committed as they came out, in commit `1ba9012` (`m5_*` files).
+- Plan: [m5_preregistration.md](m5_preregistration.md), committed before any hold-out data was loaded (commit `3177498`).
+- Pre-registered results: committed as they came out, in commit `623465c` (`m5_*` files).
 - A post-hoc check, run afterwards and clearly labelled, is in the `m5_posthoc_*` files.
 
 Fees in the hold-out trades: **0.0%** (checked), so the no-fee assumption holds.
