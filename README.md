@@ -4,7 +4,7 @@
 
 Python · polars · numba · live WebSocket order book · 42 tests · paper trading only (no account, no real money)
 
-## Results at a glance
+## At a glance
 
 | | |
 |---|---|
@@ -28,26 +28,30 @@ Python · polars · numba · live WebSocket order book · 42 tests · paper trad
 4. **Test out of sample** on three months of new markets, with settings frozen in advance.
 5. **Paper-trade live** on Polymarket's real order book, recording every message so sessions can be replayed.
 
+## Results
+
+**1. Volatility (19,043 markets, Jan–Sep 2025)** · [write-up](results/m3_findings.md)
+- Prices move far faster near the end: in deadline markets, the last 15 minutes carry about 270× the variance of three weeks out.
+- News markets turn jumpy at the end (about 65% of variance from jumps); crypto up/down markets stay mostly smooth.
+- The Archak–Ipeirotis theory gets the shape right for news markets, but the level is 4–6× too low, and it fails for games and crypto.
+
+**2. Backtest (3,058 validation markets, Sep 2025)** · [write-up](results/m4_findings.md)
+- Volatility-aware quoting beat a fixed spread by about $41k (95% CI $34–48k), mostly by avoiding adverse selection.
+- Its edge over a single-volatility version was positive but borderline (p ≈ 0.05–0.07).
+
+**3. Pre-registered out-of-sample test (36,921 markets, Oct–Dec 2025)** · [write-up](results/m5_findings.md)
+- Beat the fixed spread by $573–627k and the single-volatility version by $332–371k (95% CIs above zero).
+- Lost $35–59k overall, so not profitable. Polymarket's new 15-minute markets broke a labelling rule; the fix is shown separately as post-hoc.
+
+**4. Live paper trading (194 markets, Nov 2026)** · [write-up](results/m6_findings.md)
+- Same ranking as the backtest (pessimistic fills): fixed spread −$424, single volatility −$211, surface −$177, surface + pull-back −$28.
+- Found two bugs the backtest had hidden (a 0.99 price cap and a bad market filter). After fixing them, every strategy loses less, and none becomes reliably profitable.
+
 ## Why the results can be trusted
 
 - **Pre-registered:** hypotheses and settings were committed (`3177498`) before the test data was opened, and results committed as they came out (`623465c`).
 - **Honest error bars:** every comparison uses a market-level bootstrap.
 - **Failures reported:** a labelling bug on the test set and two bugs found live are documented, with fixes shown separately as post-hoc.
-
-Full write-ups: [volatility](results/m3_findings.md) · [backtest](results/m4_findings.md) · [out-of-sample test](results/m5_findings.md) · [live trading](results/m6_findings.md)
-
-<details>
-<summary><b>Detailed results by milestone</b></summary>
-
-- Volatility explodes near resolution: in deadline markets, an hour in the final 15 minutes carries about 270× the variance of an hour three weeks out.
-- For news-driven markets, the parameter-free Archak–Ipeirotis theory gets the **shape** right (price slope 0.6–1.0 vs 1; a time effect consistent with 1/τ) but the **level** is 4–6× too low. It fails outright for games and crypto up/down markets, where information arrives in a window.
-- News markets turn jumpy at the end (about 65% of variance from jumps in the final 15 minutes); crypto up/down markets stay mostly smooth.
-- Checked against simulations: the method finds no time effect where none exists, and a naive jump estimator that reported 67% jumps in jump-free data was caught and fixed.
-- **Market-making backtest** (3,058 validation markets, Sep 2025; fit Jan–Jun, tune Jul–Aug; two fill rules; 57 variants each): volatility-surface quoting beat a fixed-spread maker by about $41k (95% CI $34–48k), mostly by avoiding adverse selection. Its edge over constant-volatility quoting was positive but borderline significant (p ≈ 0.05–0.07), and absolute profitability isn't established (all strategies lost money in the tuning months under pessimistic fills).
-- **Pre-registered hold-out test** (36,921 new markets, Oct–Dec 2025, frozen settings): surface quoting beat the fixed spread by $573–627k and constant-volatility quoting by $332–371k (95% CIs above zero), but **lost money overall** (−$35k to −$59k). Diagnosed a label-drift failure (Polymarket's new 15-minute markets used a new name format). A clearly labelled post-hoc fix kept both comparisons significant, and the surface came out about break-even under optimistic fills.
-- **Live paper trading** (Polymarket's real order book, 1–4 Nov 2026, 194 markets, 29 of 80 hours captured, no orders sent): every strategy lost money (naive −$424, const-vol −$211, surface −$177, surface+pullback −$28, pessimistic fills, after settling at real outcomes). The ordering matches the hold-out, but only "pullback beats surface" is significant (+$149, 95% CI $106–195) on this small sample. Market-by-market review found two problems the aggregate backtest hid: quotes capped at 0.99 kept selling after races were called, and the live filter let football matches in. Fixed afterwards (clearly labelled post-hoc reruns): every strategy loses less (surface −$177 → −$30 live; −$19k → −$11k on the hold-out), the strategy ordering holds, and nothing becomes reliably profitable.
-
-</details>
 
 <details>
 <summary><b>Background</b></summary>
