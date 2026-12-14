@@ -22,7 +22,7 @@ RES = Path("results")
 LABELS = {
     "updown": "crypto up/down",
     "game": "sports games",
-    "deadline": "deadline (\"by date X?\")",
+    "deadline": 'deadline ("by date X?")',
     "other": "news / elections / other",
 }
 STRATS = [
@@ -46,7 +46,9 @@ def volatility() -> None:
     ax.invert_xaxis()
     ax.set_xlabel("hours left until the market resolves (log scale)")
     ax.set_ylabel("variance per hour in log-odds (log scale)")
-    ax.set_title("Prices move far faster as resolution nears\n19,043 markets, Jan–Sep 2025, 95% CIs")
+    ax.set_title(
+        "Prices move far faster as resolution nears\n19,043 markets, Jan–Sep 2025, 95% CIs"
+    )
     ax.legend(frameon=False)
     ax.grid(alpha=0.3, which="major")
     fig.tight_layout()
@@ -82,7 +84,10 @@ def holdout() -> None:
     ax.axvline(0, color="black", lw=0.8)
     ax.set_xlim(-820, 60)
     ax.set_xlabel("total paper P&L, $ thousands (pessimistic fills)")
-    ax.set_title("Out-of-sample test: 36,921 markets, Oct–Dec 2025\nsettings frozen before the data was opened")
+    ax.set_title(
+        "Out-of-sample test: 36,921 markets, Oct–Dec 2025\n"
+        "settings frozen before the data was opened"
+    )
     ax.legend(frameon=False, loc="lower left")
     fig.tight_layout()
     fig.savefig(RES / "readme_holdout.png", dpi=150)
