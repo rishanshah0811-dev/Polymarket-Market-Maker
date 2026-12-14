@@ -1,26 +1,43 @@
 # Polymarket Market Maker
 
-How fast do prediction-market prices move as the answer gets close, and can a market maker use that to lose less money to better-informed traders? I measured the first question on 19,043 Polymarket markets (Jan–Sep 2025), then tested the second on 36,921 markets that were held back until the end (Oct–Dec 2025) and on Polymarket's live order book. No account, real money or orders were used at any point; everything is paper trading on public data.
+**Can a market maker on Polymarket lose less to better-informed traders by knowing when prices are about to move fast?**
 
-## In short
+Python · polars · numba · live WebSocket order book · 42 tests · paper trading only (no account, no real money)
 
-- I built a volatility surface: how much prices move in log-odds, by price, time left and market type, split into smooth moves and jumps. Near the end it rises very steeply. In deadline markets an hour in the last 15 minutes carries about 270 times the variance of an hour three weeks out, so quotes should be about 16 times wider.
-- The surface sets the quote width in an Avellaneda–Stoikov market maker written in log-odds. This was backtested against a fixed spread and a single-volatility version by replaying every trade, under a pessimistic and an optimistic fill rule.
-- The hold-out test was pre-registered. Settings and hypotheses were frozen and committed (`3177498`) before the hold-out data was opened, and the results were committed as they came out (`623465c`). Surface quoting beat the fixed spread by $573–627k and the single-volatility version by $332–371k, with 95% confidence intervals above zero.
-- No strategy was reliably profitable. The surface version lost $35–59k on the hold-out, and that result is reported as it came out. A mislabelled set of new 15-minute markets caused most of the damage, and the fixes are shown separately as post-hoc.
-- Live paper trading on Polymarket's WebSocket feed (194 markets, Nov 2026) gave the same ranking. Going through it market by market found two bugs that thousands of backtest markets had averaged away: a 0.99 price cap and a filter that let football matches in.
+## Results at a glance
 
-Python (polars, numba, NumPy), a live order book with record and replay, market-level bootstrap for every comparison, and 42 tests (`make check`).
+| | |
+|---|---|
+| Markets studied | 19,043 to build the model, 36,921 held back to test it, 194 live |
+| How much faster prices move near the end | **270×** the variance of three weeks out, in the last 15 minutes (deadline markets) |
+| Volatility-aware quoting vs a fixed spread (simulated P&L) | **+$573k to $627k**, 95% CI above zero |
+| vs a single-volatility version | **+$332k to $371k**, 95% CI above zero |
+| Profitable on its own? | **No.** Lost $35k to $59k on the test set, reported as it came out |
+| Live paper trading | Same ranking; found 2 bugs the backtest had hidden |
 
-![Variance per hour against hours left, by market type](results/readme_volatility.png)
+<p>
+<img src="results/readme_volatility.png" width="49%" alt="Variance per hour against hours left, by market type">
+<img src="results/readme_holdout.png" width="49%" alt="Hold-out P&L by strategy, pre-registered and after fixes">
+</p>
 
-The closer a market gets to resolving, the faster its price moves. The slope differs by market type: news and deadline markets speed up gradually, while sports and crypto markets stay calm until their final hours.
+## How it works
 
-![Hold-out P&L by strategy, pre-registered and after fixes](results/readme_holdout.png)
+1. **Measure** how fast prices move (in log-odds) by price, time left and market type, split into smooth moves and jumps.
+2. **Quote** with an Avellaneda–Stoikov market maker whose spread widens when the model expects fast moves.
+3. **Backtest** by replaying every trade, under a pessimistic and an optimistic fill rule.
+4. **Test out of sample** on three months of new markets, with settings frozen in advance.
+5. **Paper-trade live** on Polymarket's real order book, recording every message so sessions can be replayed.
 
-On markets the models had never seen, quoting with the volatility surface lost a small fraction of what a fixed spread lost, but it still didn't make money. Error bars are 95% market-level bootstrap intervals.
+## Why the results can be trusted
 
-## Results by milestone (full write-ups: `results/m3_findings.md` to `results/m6_findings.md`)
+- **Pre-registered:** hypotheses and settings were committed (`3177498`) before the test data was opened, and results committed as they came out (`623465c`).
+- **Honest error bars:** every comparison uses a market-level bootstrap.
+- **Failures reported:** a labelling bug on the test set and two bugs found live are documented, with fixes shown separately as post-hoc.
+
+Full write-ups: [volatility](results/m3_findings.md) · [backtest](results/m4_findings.md) · [out-of-sample test](results/m5_findings.md) · [live trading](results/m6_findings.md)
+
+<details>
+<summary><b>Detailed results by milestone</b></summary>
 
 - Volatility explodes near resolution: in deadline markets, an hour in the final 15 minutes carries about 270× the variance of an hour three weeks out.
 - For news-driven markets, the parameter-free Archak–Ipeirotis theory gets the **shape** right (price slope 0.6–1.0 vs 1; a time effect consistent with 1/τ) but the **level** is 4–6× too low. It fails outright for games and crypto up/down markets, where information arrives in a window.
@@ -30,13 +47,18 @@ On markets the models had never seen, quoting with the volatility surface lost a
 - **Pre-registered hold-out test** (36,921 new markets, Oct–Dec 2025, frozen settings): surface quoting beat the fixed spread by $573–627k and constant-volatility quoting by $332–371k (95% CIs above zero), but **lost money overall** (−$35k to −$59k). Diagnosed a label-drift failure (Polymarket's new 15-minute markets used a new name format). A clearly labelled post-hoc fix kept both comparisons significant, and the surface came out about break-even under optimistic fills.
 - **Live paper trading** (Polymarket's real order book, 1–4 Nov 2026, 194 markets, 29 of 80 hours captured, no orders sent): every strategy lost money (naive −$424, const-vol −$211, surface −$177, surface+pullback −$28, pessimistic fills, after settling at real outcomes). The ordering matches the hold-out, but only "pullback beats surface" is significant (+$149, 95% CI $106–195) on this small sample. Market-by-market review found two problems the aggregate backtest hid: quotes capped at 0.99 kept selling after races were called, and the live filter let football matches in. Fixed afterwards (clearly labelled post-hoc reruns): every strategy loses less (surface −$177 → −$30 live; −$19k → −$11k on the hold-out), the strategy ordering holds, and nothing becomes reliably profitable.
 
-## The question
+</details>
 
-Theory papers (Archak & Ipeirotis 2008; Dalen 2025; Feil & Nendel 2026) predict how Polymarket prices should move as an event approaches resolution, but nobody has tested this at scale on real data. This project:
+<details>
+<summary><b>Background</b></summary>
+
+Theory papers (Archak & Ipeirotis 2008; Dalen 2025; Feil & Nendel 2026) predict how Polymarket prices should move as an event approaches resolution, but they had not been tested at this scale on real data. This project:
 
 1. builds an empirical **belief-volatility surface**: volatility in log-odds as a function of price level, time to resolution and market category, split into smooth diffusion and sudden jumps;
 2. feeds it into an **Avellaneda–Stoikov market maker in log-odds** and measures whether it beats a constant-volatility quoter on spread capture and markouts;
 3. paper-trades it on the live order book. No real money is used.
+
+</details>
 
 ## Data
 
